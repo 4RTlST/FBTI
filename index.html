@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FBTI 舌毒足球人格测试</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background:#f7fafc; font-family:-apple-system, sans-serif; display:flex; justify-content:center; padding:20px; color:#2d3748; }
+        #app { background:white; max-width:600px; width:100%; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); overflow:hidden; }
+        .header { background:#1a365d; color:white; padding:20px; text-align:center; }
+        .content { padding:20px; }
+        .btn { display:block; width:100%; padding:15px; background:white; border:2px solid #e2e8f0; border-radius:8px; margin-bottom:12px; cursor:pointer; text-align:left; font-size:16px; transition:0.2s; }
+        .btn:hover { border-color:#1a365d; background:#ebf8ff; }
+        .img-box { width:100%; border-radius:8px; margin-bottom:15px; }
+        .res-img { width:100%; border-radius:12px; margin:20px 0; border:3px solid #1a365d; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+        .chart-box { margin-top:20px; background:#fff; padding:10px; border-radius:8px; }
+
+        .progress-wrapper { margin-bottom: 20px; }
+        .progress-text { text-align: right; font-size: 12px; color: #718096; margin-bottom: 5px; font-weight: bold; }
+        .progress-bar-bg { width: 100%; height: 8px; background-color: #edf2f7; border-radius: 4px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background-color: #38a169; transition: width 0.4s ease; }
+        .btn-back { display: block; width: 100%; padding: 10px; background: transparent; color: #a0aec0; border: none; cursor: pointer; text-align: center; font-size: 14px; margin-top: 10px; }
+        .btn-back:hover { text-decoration: underline; color:#4a5568; }
+        .result-code { text-align:center; font-size:48px; font-weight:bold; letter-spacing:4px; margin:10px 0; }
+
+        /* 动态评语框基础样式 */
+        .comment-box { padding: 15px; margin: 20px 0; border-radius: 0 8px 8px 0; border-left: 5px solid; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .comment-title { font-weight: bold; font-size: 18px; margin-bottom: 8px; }
+        .comment-desc { color: #4a5568; font-size: 14.5px; line-height: 1.6; text-align: justify; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="header"><h2 style="margin:0;">⚽ FBTI 测试</h2></div>
+    <div class="content" id="stage"></div>
+</div>
+<script>
+    const quiz = [{"id":1,"image":"https://s41.ax1x.com/2026/04/16/pesFy9K.png","text":"【绝杀机会】比赛第89分钟，你在禁区前沿拿球，大概情况如图所示。你的第一反应是？","options":[{"text":"按战术寻找套上的队友，这叫两翼齐飞~","traits":["A","S","W"]},{"text":"相信脚法，抓住空挡起脚，尝试不讲理远射。","traits":["F","I","C"]},{"text":"你对自己的脚法很有信心，尝试用外脚背送出隐蔽直塞找中锋。","traits":["A","W"]},{"text":"你对自己的技术和速度很有信心，带球迎着防守强行突破，实在不行再顺势下底传中，足球讲究的就是兵贵神速！","traits":["I","C"]}]},{"id":1776321333735,"image":"https://s41.ax1x.com/2026/04/16/pesFBA1.jpg","text":"你是红方C球员，向右进攻。现在接到队友B顶来的头球，球速和落点合适，你想要：","options":[{"text":"传球给后腰A，先稳稳地组织进攻吧","traits":["S","A","E"]},{"text":"传给接应你的队友B，自己再前插利用对方左边空当","traits":["S","I","O"]},{"text":"尝试自己用个人能力控制球，最好直接冲击对方左边的空间","traits":["F","I"]},{"text":"向前，用外脚背停向中路空当，尝试和队友D形成配合","traits":["F","A"]}]},{"id":1776321644447,"image":"","text":"你在球场上会经常大声指挥队友吗","options":[{"text":"经常，这无关面子，我能提醒队友做到更好","traits":["C"]},{"text":"比较少，我一般不习惯太强势","traits":["W"]}]},{"id":1776322040102,"image":"","text":"对于你的球队，目前有两种可供选择的球衣设计方案，你会选择将哪一种图案印在球衣上呢","options":[{"text":"火焰","traits":["O"]},{"text":"波浪","traits":["E"]}]},{"id":1776322292205,"image":"","text":"你认为最近你的足球水平是否还在进步呢","options":[{"text":"是的，我对足球充满热情，一直在不断探索和学习中","traits":["S","E"]},{"text":"我看了很多教学视频，但是还没怎么行动呢，人在床上躺，球技心中涨","traits":["S"]},{"text":"这不好说，我还是乐于训练的，但是有些客观条件导致了我没法像预期那样进步","traits":["F","O"]},{"text":"也许吧……其实我也不大清楚自己进步了没","traits":["F"]}]},{"id":1776322665738,"image":"","text":"为了提高足球水平，你建议一个各方面平均且平庸的足球运动员优先进行哪一方面的训练？","options":[{"text":"足球技术和脚法","traits":["F","I"]},{"text":"体能训练","traits":["E","A"]},{"text":"爆发力和对抗训练","traits":["O","I"]},{"text":"琢磨下无球跑位","traits":["S","A"]}]},{"id":1776322927925,"image":"","text":"你的队友在突破时被对方恶意犯规了，在地上哀嚎。你的第一反应是：","options":[{"text":"向裁判要牌，最好红牌给他罚下去","traits":["C"]},{"text":"赶紧看队友有没有事，安全第一","traits":["C"]},{"text":"敢欺负我队友，我弄你，直接冲上去","traits":["I","O","C"]},{"text":"记住对方号码，等一会儿对方拿球的时候好好招呼他","traits":["A","W","E"]}]},{"id":1776323290853,"image":"","text":"你带队杀入了校园足球杯决赛，这是你最后的夺冠机会。这两天脚踝有一些酸痛，似乎旧伤复发了，但是还能跑，你决定","options":[{"text":"不告诉别人，打封闭也得上","traits":["C","I"]},{"text":"跟教练说，听教练的","traits":["W","A"]},{"text":"跟教练报备一下，但是还是强烈要求上场","traits":["A","C","F"]},{"text":"不上了，有可能会影响以后的健康，队友能理解我的","traits":["A","W","S"]}]},{"id":1776323716833,"image":"","text":"以下足球技术动作中，你最自信的是","options":[{"text":"精准长传","traits":["A"]},{"text":"快速短传与一脚出球","traits":["A"]},{"text":"1V1防守","traits":["I","E"]},{"text":"1v1进攻","traits":["I","O"]}]},{"id":1776323903042,"image":"","text":"踢球是为了","options":[{"text":"我享受胜利的喜悦","traits":["F","O"]},{"text":"我享受随风奔跑的快乐","traits":["E","W"]},{"text":"喜欢和朋友一起玩耍","traits":["S"]},{"text":"喜欢万众瞩目的感觉","traits":["C","O"]}]},{"id":1776323927804,"image":"","text":"决赛惜败对手，大家泣不成声，你","options":[{"text":"心中感到十分可惜，但不会太影响你的生活","traits":["W","E","F","I"]},{"text":"安慰大家，下次赢回来","traits":["C","E","S","A"]},{"text":"抱怨裁判偏哨","traits":["F","I","C","O"]},{"text":"决心之后自己默默加练","traits":["S","I","W","O"]}]},{"id":1776324467995,"image":"","text":"院队新来的队友踢球是一个菜鸟，作为学长的你","options":[{"text":"热心教他该去哪个位置接球，该怎么传球","traits":["S","A","C"]},{"text":"告诉他应该练什么基本功","traits":["I","C"]},{"text":"跟他唠唠嗑，让他放轻松","traits":["F","C"]},{"text":"就正常踢球，可以给他多传几脚球","traits":["F","W"]}]}];
+    const imgs = {"SACE":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQzGngvxItrwXk2XH1k5Hv_ZdYbERGAALDKAAClUUIV10sxLcTqaF1OwQ.jpg","SACO":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQv2ngvK6ESb9742TCjsR44Vv9OszTAAKzKAAClUUIV4QrUJDF0GYjOwQ.jpg","SAWE":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQzWngvx2dzRlxxJR8totWdtFEhb7eAALEKAAClUUIVzPeeBPz-g3-OwQ.jpg","SAWO":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQwGngvLBRkoCvTfUYLMgnttYkrGLMAAK0KAAClUUIV684ZnCr7ciCOwQ.jpg","SICE":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQzmngvyZFR_v59kzRpmGWMPvEB0LNAALFKAAClUUIV2VqmPAoCilIOwQ.jpg","SICO":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQxmngvLsZVe4O6rCMMYXLA4y-96emAAK6KAAClUUIVzIiRxe4mVGDOwQ.jpg","SIWE":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQ0Gngv0RqJqJQTBLo-7jGP2e5pBTFAALHKAAClUUIV2R9LS7PxGMSOwQ.jpg","SIWO":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQyWngvMBQayxABZWT8KaNDK-G1W4BAAK9KAAClUUIV6UmiPi7rCc7OwQ.jpg","FACE":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQy2ngvQj0KfRQjplJvoyca3zQhDBeAAK_KAAClUUIV78G8XKjyuVROwQ.jpg","FACO":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQxGngvLcMrqZLXba2AYPOPmFhbOIEAAK4KAAClUUIV0EdzStuWcGhOwQ.jpg","FAWE":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQwWngvLInPnwDyOPUVWxnbJ4h2bGWAAK1KAAClUUIV2Qmq7_0y352OwQ.jpg","FAWO":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQwmngvLSSGtjxPuOZOy7-u96uZ5NxAAK2KAAClUUIV_D7ShhAxywoOwQ.jpg","FICE":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQyGngvL5_SbszOPZnnwq-tQwghd-6AAK8KAAClUUIVx0bqrRw8jEzOwQ.jpg","FICO":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQx2ngvL1s8Y_2pIcOm8ZzODU6lbNxAAK7KAAClUUIVyi9N-R6udt3OwQ.jpg","FIWE":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQw2ngvLVPDwJyNu3c26ZYqyDqccyiAAK3KAAClUUIV2SsWAvlOuRFOwQ.jpg","FIWO":"https://img2.nloln.de/file/BQACAgUAAyEGAASLVN5eAAIQz2ngvz4mGF8-oAk8YutOLd9eg4KYAALGKAAClUUIVyCHfpBzDT5sOwQ.jpg"};
+
+    // 毒舌鉴定报告数据
+    const evaluations = {
+        "SACE": { title: "SACE【球场小诸葛】", desc: "场上的懂王，跑不死的教练。嘴永远比腿快，球还没接稳就开始疯狂指挥队友跑位。总觉得自己拿着上帝剧本，一旦队友没理解他那“深奥”的战术，就两手一摊开始叹气。其实他那引以为傲的大局观，一半都是建立在折磨队友的基础上。" },
+        "SACO": { title: "SACO【小丑】", desc: "自命不凡的战术核心，但续航能力堪忧。开场前5分钟像模像样地高位逼抢、大声呼喝，仿佛瓜迪奥拉附体；一波冲刺后直接大喘气隐形，防守全靠眼神。关键时刻想靠爆发力证明自己，往往却演变成滑稽的失误，节目效果拉满。" },
+        "SAWE": { title: "SAWE【老实人】", desc: "毫无灵气的体系混子。只敢横传和回传，美其名曰“控制节奏”，其实就是不敢担责。在场上勤勤恳恳折返跑，不失误是他唯一的优点，但你也别指望他能传出什么威胁球。教练喜欢他，但队友有时候真想骂他木头。" },
+        "SAWO": { title: "SAWO【小弟】", desc: "毫无主见的外包突击手。大脑完全托管给了场上的“老大”，老大指哪他冲哪。拥有不错的瞬间爆发，但拿到球后第一反应永远是惊恐地寻找大哥，然后把球甩锅一样传回去。纯纯的工具人。" },
+        "SICE": { title: "SICE【屠夫】", desc: "以“战术犯规”为名，行废人之实。把踢球当成合法打架，眼里只有对方的脚踝和跟腱。体力极好，能追着你砍满全场。拿到黄牌不仅不反思，还要向队友炫耀这是“强硬”。毫无技术可言，纯靠身体和暴脾气恐吓对手。" },
+        "SICO": { title: "SICO【黑老大】", desc: "球霸本霸。利用自己的身体优势和爆发力强行霸占球权。一旦球不在自己脚下或者没按他的直觉来，就开始无差别喷人。大家给他传球不是因为他位置好，单纯是怕被他骂。顺风局重拳出击，逆风局疯狂甩锅。" },
+        "SIWE": { title: "SIWE【牛皮糖】", desc: "对手讨厌，队友也嫌烦的“橡皮泥”。进攻端零贡献，唯一的生存价值就是死死贴住对面的核心，伴随着无数隐蔽的拉拽和犯规。自己踢不好，也绝不让别人踢爽，属于纯粹的“损人不利己”型玩家。" },
+        "SIWO": { title: "SIWO【老狐狸】", desc: "极度鸡贼。前85分钟全在散步“合理分配体能”，防守永远慢半拍。就等着对方失误或者队友传好球，靠着那点爆发力去抢个前点或者混个单刀。进球了都是他嗅觉灵敏，丢球了永远怪防线不给力。" },
+        "FACE": { title: "FACE【脸面】", desc: "极度自恋的伪大师。踢球更在乎发型乱没乱、动作帅不帅。拿着最高的球权，在后场非要踩单车过人。自认为是球队的“脸面”，丢了球也绝对不回防，因为“核心球员不需要干脏活”。全队都在为他的装X买单。" },
+        "FACO": { title: "FACO【法克】", desc: "XJB踢的集大成者。脑子里充满天马行空（且不切实际）的幻想，拿球就想搞个40米外脚背弧线或者连过五人。偶尔蒙进一个能吹半年，但一整场下来能用他的失误把队友折磨到口吐芬芳，看他踢球心里只有那一句“法克”。" },
+        "FAWE": { title: "FAWE【小花】", desc: "温室里的花朵，对抗困难户。空跑很积极，拿球看着也挺有模有样，但只要防守人稍微一上身体对抗，立马原地投降丢球。一碰就倒，满地打滚要犯规。没有保镖护航，这朵小花在野球场活不过十分钟。" },
+        "FAWO": { title: "FAWO【刺客】", desc: "重度视野狭窄症患者。一旦接到球，眼里就只有球门，低着头靠爆发力往人堆里死带。完全不管队友的跑位，传球键已经被他抠了。十次突击九次撞墙，偶尔成功一次就觉得自己是孤胆英雄。" },
+        "FICE": { title: "FICE【巨婴】", desc: "情绪极其不稳定的战术黑洞。仗着自己有几分天赋和体力，满场瞎跑。没有战术纪律可言，完全凭本能乱撞。一旦失误或者没要到球，立马化身巨婴，双手一摊开始叹气抱怨。全队不仅要帮他补位，还要照顾他的情绪。" },
+        "FICO": { title: "FICO【赌徒】", desc: "高风险零回报的定时炸弹。防守端最后一人还敢托大穿裆过人，进攻端总是选择成功率只有1%的处理方式。把比赛当成他个人直觉的赌场，偶尔秀成功一次沾沾自喜，但通常是输光了全队的底裤。" },
+        "FIWE": { title: "FIWE【精灵】", desc: "活在自己世界里的盘带狂魔。粘球成性，过掉一个人不够，还得停下来等对方回防再过一次。一波眼花缭乱的盘带，最后把自己带进死胡同死死护住球被抢断。队友跑空位跑断腿，他还在那里沉醉于自己的脚下频率。" },
+        "FIWO": { title: "FIWO【废物】", desc: "顾名思义，纯正的田径运动员。除了会往底线狂奔之外一无是处。没有战术头脑，没有体力防守，全凭直觉和那一瞬间的爆发力乱窜。停球十米远，传球看缘分，属于球队实在缺人或者死马当活马医时才会被派上场的喜剧人。" }
+    };
+
+    // 主题配色映射 (前两个字母)
+    const themes = {
+        "SA": { primary: "#3182ce", bg: "#ebf8ff", chart: "rgba(49, 130, 206, 0.2)" }, // 蓝色
+        "SI": { primary: "#805ad5", bg: "#faf5ff", chart: "rgba(128, 90, 213, 0.2)" }, // 紫色
+        "FA": { primary: "#e53e3e", bg: "#fff5f5", chart: "rgba(229, 62, 62, 0.2)" },  // 红色
+        "FI": { primary: "#d69e2e", bg: "#fffff0", chart: "rgba(214, 158, 46, 0.2)" }  // 黄色
+    };
+
+    let cur = 0; let s = {S:0,F:0,A:0,I:0,C:0,W:0,E:0,O:0};
+    let historyTraits = [];
+
+    function render() {
+        const stage = document.getElementById('stage');
+        if(cur >= quiz.length) return showRes(stage);
+
+        const q = quiz[cur];
+        let pPercent = (cur / quiz.length) * 100;
+        let html = '<div class="progress-wrapper"><div class="progress-text">进度: '+(cur+1)+' / '+quiz.length+'</div>';
+        html += '<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+pPercent+'%;"></div></div></div>';
+
+        html += '<h3 style="margin-bottom:15px; line-height:1.4;">' + q.text + '</h3>';
+        if(q.image) html += '<img src="'+q.image+'" class="img-box">';
+
+        q.options.forEach((o, i) => {
+            if(o.text) html += '<button class="btn" onclick="done('+i+')">' + o.text + '</button>';
+        });
+
+        if(cur > 0) html += '<button class="btn-back" onclick="goBack()">🔙 回到上一题</button>';
+        stage.innerHTML = html;
+    }
+
+    function done(i) {
+        historyTraits[cur] = quiz[cur].options[i].traits;
+        quiz[cur].options[i].traits.forEach(t => s[t]++);
+        cur++; render();
+    }
+
+    function goBack() {
+        if(cur > 0) {
+            cur--;
+            historyTraits[cur].forEach(t => s[t]--);
+            render();
+        }
+    }
+
+    function showRes(stage) {
+        const code = [s.S>=s.F?'S':'F', s.A>=s.I?'A':'I', s.C>=s.W?'C':'W', s.E>=s.O?'E':'O'].join('');
+        const prefix = code.substring(0, 2);
+        const theme = themes[prefix] || { primary: "#1a365d", bg: "#f7fafc", chart: "rgba(56, 161, 105, 0.2)" };
+        const imgUrl = imgs[code] || '';
+        const ev = evaluations[code];
+
+        let html = '<div class="progress-wrapper"><div class="progress-text">进度: 100%</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%;"></div></div></div>';
+        html += '<h2 style="text-align:center; color:#718096; font-size:18px;">你的绿茵 DNA 是：</h2>';
+
+        // 动态设置结果代码颜色
+        html += '<div class="result-code" style="color:' + theme.primary + '">'+code+'</div>';
+
+        if(imgUrl) html += '<img src="'+imgUrl+'" class="res-img" style="border-color:' + theme.primary + '">';
+
+        // 插入毒舌评语区块，动态应用主题颜色
+        if(ev) {
+            html += '<div class="comment-box" style="background:' + theme.bg + '; border-color:' + theme.primary + '">';
+            html += '<div class="comment-title" style="color:' + theme.primary + '">🔥 野球场毒舌鉴定：' + ev.title + '</div>';
+            html += '<div class="comment-desc">' + ev.desc + '</div>';
+            html += '</div>';
+        }
+
+        html += '<h3 style="text-align:center; margin-top:30px; color:#2d3748;">你的能力雷达图</h3>';
+        html += '<div class="chart-box"><canvas id="rc"></canvas></div>';
+        html += '<button class="btn" style="text-align:center; margin-top:20px; background:' + theme.primary + '; color:white; border:none; font-weight:bold;" onclick="location.reload()">再测一次</button>';
+
+        stage.innerHTML = html;
+
+        new Chart(document.getElementById('rc').getContext('2d'), {
+            type: 'radar',
+            data: {
+                labels: ['战术 S','爆发 O', '分析 A',  '领袖 C','自由 F', '续航 E', '直觉 I', '执行 W' ],
+                datasets: [{
+                    label: '多维能力',
+                    data: [s.S, s.O, s.A, s.C, s.I, s.E, s.F, s.W],
+                    // 雷达图颜色跟随主题
+                    backgroundColor: theme.chart,
+                    borderColor: theme.primary,
+                    pointBackgroundColor: theme.primary,
+                    borderWidth: 2
+                }]
+            },
+            options: { scales:{ r:{ beginAtZero:true, ticks:{ display:false } } }, plugins:{ legend:{ display:false } } }
+        });
+    }
+    render();
+</script>
+</body>
+</html>
